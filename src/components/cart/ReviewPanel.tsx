@@ -1,36 +1,26 @@
+import { useState } from 'react';
 import { useBundleStore } from '../../store/useBundleStore';
 import { QuantityStepper } from '../ui/QuantityStepper';
-import type { Step, Product, CartItem } from '../../types';
+import type { Step } from '../../types';
 import { getProductImage } from '../../utils/imageLoader';
+import { calculateTotals } from '../../utils/cartCalculations';
 import carbonDeliveryImg from '../../assets/carbon_delivery.png';
 import satisfactionImg from '../../assets/satisfaction.png';
 
 export const ReviewPanel = ({ steps }: { steps: Step[]; }) => {
   const { items, updateQuantity, saveSystem } = useBundleStore();
 
+  const [saveMessage, setSaveMessage] = useState('');
+
+  const handleSave = () => {
+    setSaveMessage(saveSystem() ? 'System saved for later.' : 'Your browser blocked saving. Please try again.');
+  };
+
   const allProducts = steps.flatMap(s => s.products);
 
   const getProduct = (productId: string) => allProducts.find(p => p.id === productId);
 
-  const getItemPrice = (item: CartItem, product: Product) => {
-    return (product.price * item.quantity);
-  };
-  const getItemComparePrice = (item: CartItem, product: Product) => {
-    return ((product.compareAtPrice || product.price) * item.quantity);
-  };
-
-  const total = items.reduce((acc, item) => {
-    const product = getProduct(item.productId);
-    if (!product) return acc;
-    return acc + getItemPrice(item, product);
-  }, 0);
-
-  const compareTotal = items.reduce((acc, item) => {
-    const product = getProduct(item.productId);
-    if (!product) return acc;
-    return acc + getItemComparePrice(item, product);
-  }, 0);
-
+  const { total, subtotal: compareTotal } = calculateTotals(items, allProducts);
   const savings = compareTotal - total;
 
   // reorder steps to put 'plan' at the bottom
@@ -128,9 +118,10 @@ export const ReviewPanel = ({ steps }: { steps: Step[]; }) => {
           <button className="w-full bg-[#4136F1] text-white py-4 rounded font-bold hover:bg-blue-800 transition-all">
             Checkout
           </button>
-          <button onClick={saveSystem} className="w-full text-center mt-4 text-xs font-semibold text-gray-500 underline hover:text-gray-900 transition-colors">
+          <button type="button" onClick={handleSave} className="w-full text-center mt-4 text-xs font-semibold text-gray-500 underline hover:text-gray-900 transition-colors">
             Save my system for later
           </button>
+          <p role="status" className="mt-2 min-h-4 text-center text-xs text-gray-600">{saveMessage}</p>
         </div>
       </div>
     </div>

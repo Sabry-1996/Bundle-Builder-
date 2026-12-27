@@ -1,51 +1,41 @@
-# Bundle Builder 🚀
+# Bundle Builder
 
-A working React prototype of a multi-step bundle builder with a live review panel, matching the specific design and behavior requirements outlined for this take-home project.
+A multi-step product bundle builder with a live review panel. Built with React 19, TypeScript, Zustand and Tailwind CSS 4.
 
-### 📸 Screenshots
-<div align="center">
-  <img src="./image.png" alt="Desktop View" width="800">
-  <br>
-  <em>Desktop View</em>
-</div>
-<br>
-<div align="center">
-  <img src="./image-phone.png" alt="Mobile View" width="300">
-  <br>
-  <em>Mobile View</em>
-</div>
+![Desktop view](./image.png)
 
-## 🚀 How to Run the Project
-Because this application uses a mock backend JSON database, two terminal instances must be running simultaneously to view the complete experience.
+<img src="./image-phone.png" alt="Mobile view" width="300">
 
-1. **Install Dependencies:**
-   ```bash
-   npm install
-   ```
+## Features
 
-2. **Run the Database Server (JSON Server):**
-   In one terminal, start the backend database to serve the products mock API on port 3000:
-   ```bash
-   npm run server
-   ```
+- Accordion steps with product variants and quantity controls
+- Live review panel with totals, compare-at prices and savings
+- "Save my system for later" keeps the bundle in the browser
+- Responsive layout
 
-3. **Run the Frontend App:**
-   In a second terminal, start the Vite development server:
-   ```bash
-   npm run dev
-   ```
+## Run it
 
-## 🛠️ Design Decisions
-*   **State Management (Zustand)**: Chose Zustand for state management over Context APIs because of its lightweight nature and frictionless approach to reactive bindings. The cart logic spans two separate layout pillars (the builder vs the cart), so Zustand easily synchronizes these components without excessive re-renders. 
-*   **Variant Handling**: Instead of treating variants as deeply nested state, cart items are mapped simply via a composite key mentality (`productId` + `variantId`). This effectively registers each variant iteration (e.g. Red vs Blue) individually as requested, while keeping the calculation reducers `O(N)` straightforward.
-*   **Data Driven Approach**: The configuration is sourced dynamically locally. Pre-seeded values precisely replicate the required default visual state (Sensors, SD, Cam Plus populated in the review panel by default).
-*   **Responsive Layout (`TailwindCSS`)**: Adopted mostly standard flex and grid classes to respect the structural exactness of Figma. A custom edge-case grid was written specifically to handle floating singular odd-items on a 2-column flexbox without breaking left/right harmony.
+The products come from a mock API, so run two terminals:
 
-## ⚖️ Tradeoffs
-*   **Explicit vs Auto Persistence**: The prompt highlighted that pressing "Save my system for later" should persist the state. I opted for a literal interpretation — disabling Zustand's auto-syncing `persist` middleware, and binding standard local-storage saving specifically to when the user *initiates* the save. This prevents polluting the save state prematurely before a user decides to keep it.
-*   **Optimized Reacting**: Currently, `ReviewPanel` dynamically computes total aggregations inside the functional component. For a larger ecommerce app, I would wrap `total` and `compareTotal` inside `useMemo` hooks, but for the scale of this array, the native Javascript parsing is fast enough.
+```bash
+npm install
+npm run server   # mock API (json-server) on port 3000
+npm run dev      # the app
+```
 
-## 🚧 What Was Left Out / Potential Enhancements
-*   **Checkout & Backend Simulation**: The `Checkout` button merely acts as a dummy placeholder because generating proper checkout routing and gateway mapping was out-of-scope for the frontend UI test structure.
-*   **Skeleton Loaders / Spinners**: Simple loading and error screens exist in the `App.tsx` fallback UI. In a production state, I would swap these with gray-box Tailwind pulse skeletons mirroring the `ProductCard` geometry for a higher-end perceived loading interaction.
-*   **Accessibility (a11y)**: Focus rings, ARIA-labels, and specific keyboard traverse capabilities could be greatly enhanced. Currently, the accessibility heavily relies on standard compliant HTML outputs instead of manually structured ARIA bindings.
+| Script | What it does |
+| --- | --- |
+| `npm run build` | Type-check and production build |
+| `npm test` | Unit tests (Vitest) |
+| `npm run lint` | ESLint |
+
+## Design decisions
+
+- **Zustand for state.** The builder and the review panel sit in separate parts of the layout and read the same cart. Zustand shares it without prop drilling or a context provider.
+- **One line per variant.** A cart line is identified by `productId` and `variantId`, so red and blue versions of a camera are counted separately.
+- **Saving is explicit.** The bundle is stored only when the user asks. Damaged saved data falls back to the default bundle.
+- **Tested logic.** Totals and cart rules live outside the components and have unit tests.
+
+## Not included
+
+Checkout is a placeholder button. Loading and error states are plain text.

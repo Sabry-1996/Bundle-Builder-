@@ -1,7 +1,8 @@
 export interface Variant {
   id: string;
   name: string;
-  color: number;
+  color: string;
+  image: string;
 }
 
 export interface Product {
